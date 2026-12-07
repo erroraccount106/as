@@ -184,11 +184,11 @@
         <div class="grid-2">
           <div class="field">
             <label for="title">Title *</label>
-            <input type="text" id="title" placeholder="e.g., Midnight Echoes (2026)" required />
+            <input type="text" id="title" placeholder="e.g., New Leak" required />
           </div>
           <div class="field">
             <label for="collection">Collection / Category *</label>
-            <input type="text" id="collection" list="collectionSuggestions" placeholder="e.g., K-Drama, Action, Thriller" required />
+            <input type="text" id="collection" list="collectionSuggestions" placeholder="e.g., Porn, Nude, Leak" required />
             <datalist id="collectionSuggestions">
               <option value="Featured"></option><option value="Action"></option>
               <option value="Drama"></option><option value="Thriller"></option><option value="Shorts"></option>
@@ -245,7 +245,7 @@
     <div class="modal-content">
       <div class="player-box" id="previewPlayerBox" oncontextmenu="return false;">
         <video id="theaterVideo" playsinline preload="metadata"></video>
-        <div class="watermark" id="watermark">asianx.site</div>
+        <div class="watermark" id="watermark">asianxx.site</div>
         <div class="screenshot-guard" id="screenshotGuard"></div>
         <div class="custom-controls">
           <div class="progress-container" id="progressContainer">
@@ -381,11 +381,11 @@
           screenshotToggle.classList.toggle("active", screenshotEnabled);
           screenshotLabel.textContent = screenshotEnabled ? "Enabled" : "Disabled";
         } else {
-          watermarkTextInput.value = "asianx.site";
+          watermarkTextInput.value = "asianxx.site";
         }
       } catch (err) {
         console.warn("Could not load settings", err);
-        watermarkTextInput.value = "asianx.site";
+        watermarkTextInput.value = "asianxx.site";
       }
     }
 
@@ -513,7 +513,7 @@
     let watermarkInterval = null;
 
     function applyPreviewSettings() {
-      watermark.textContent = watermarkTextInput.value.trim() || "asianx.site";
+      watermark.textContent = watermarkTextInput.value.trim() || "asianxx.site";
       if (screenshotEnabled) {
         screenshotGuard.style.display = "block";
         previewPlayerBox.classList.add("protected");
