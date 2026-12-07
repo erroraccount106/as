@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Asian Hub — Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0d12; --surface: #131722; --surface-2: #1a2030;
+      --text: #f3f5fa; --muted: #98a2b3; --border: rgba(255, 255, 255, 0.1);
+      --accent: #e11d48; --accent-hover: #be123c;
+      --success: #10b981; --danger: #ef4444;
+    }
+    html[data-theme="light"] {
+      --bg: #f6f7fb; --surface: #ffffff; --surface-2: #eef1f7;
+      --text: #0f172a; --muted: #475569; --border: rgba(15, 23, 42, 0.12);
+      --accent: #e11d48; --accent-hover: #be123c;
+      --success: #059669; --danger: #dc2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; transition: background 0.2s ease, color 0.2s ease; }
+    h1, h2, h3, .brand { font-family: 'Space Grotesk', sans-serif; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--surface); position: sticky; top: 0; z-index: 20; }
+    .brand { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+    .brand span.badge { font-size: 0.72rem; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: rgba(225, 29, 72, 0.16); color: var(--accent); font-weight: 600; }
+    .actions-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .container { max-width: 1120px; margin: 28px auto; padding: 0 20px 60px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin-bottom: 22px; }
+    .auth-box { max-width: 420px; margin: 60px auto; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+    .hint { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-family: inherit; font-size: 0.92rem; }
+    textarea { min-height: 84px; resize: vertical; }
+    button { font-family: inherit; font-weight: 600; font-size: 0.9rem; padding: 10px 16px; border-radius: 9px; border: 1px solid transparent; cursor: pointer; transition: 0.15s ease; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { opacity: 0.9; }
+    .btn-danger { background: rgba(239, 68, 68, 0.14); color: var(--danger); border-color: rgba(239, 68, 68, 0.3); padding: 7px 12px; font-size: 0.82rem; }
+    .btn-edit { background: var(--surface-2); color: var(--text); border-color: var(--border); padding: 7px 12px; font-size: 0.82rem; }
+    .status-msg { margin-top: 12px; font-size: 0.88rem; min-height: 20px; }
+    .status-ok { color: var(--success); }
+    .status-err { color: var(--danger); }
+    .video-list { display: grid; gap: 12px; margin-top: 14px; }
+    .video-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border-radius: 11px; background: var(--surface-2); border: 1px solid var(--border); flex-wrap: wrap; }
+    .video-meta h4 { font-size: 1rem; margin-bottom: 3px; }
+    .video-meta p { font-size: 0.82rem; color: var(--muted); }
+    .pill { display: inline-block; font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); margin-right: 6px; }
+    .hidden { display: none !important; }
+
+    /* Toggle Switch */
+    .toggle-wrap { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+    .toggle { position: relative; width: 48px; height: 26px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; cursor: pointer; transition: 0.2s; }
+    .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: var(--muted); border-radius: 50%; transition: 0.2s; }
+    .toggle.active { background: var(--accent); border-color: var(--accent); }
+    .toggle.active::after { left: 24px; background: #fff; }
+    .toggle-label { font-size: 0.9rem; font-weight: 500; }
+
+    /* Theater Modal Player */
+    .modal { position: fixed; inset: 0; z-index: 999; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(12px); display: none; align-items: center; justify-content: center; padding: 1.5rem; }
+    .modal.open { display: flex; }
+    .modal-content { width: 100%; max-width: 960px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85); }
+    .player-box { position: relative; background: #000; aspect-ratio: 16 / 9; user-select: none; overflow: hidden; }
+    .player-box video { width: 100%; height: 100%; display: block; }
+    .modal-info { padding: 1.5rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+    .modal-info h2 { font-size: 1.25rem; margin: 0.25rem 0 0.5rem; }
+    .modal-info p { color: var(--muted); font-size: 0.9rem; line-height: 1.5; }
+
+    /* Watermark */
+    .watermark {
+      position: absolute; color: rgba(255, 255, 255, 0.45);
+      font-size: 1.3rem; font-weight: 700; font-family: 'Space Grotesk', sans-serif;
+      pointer-events: none; z-index: 15;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.7), 0 0 20px rgba(0,0,0,0.5);
+      transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+      user-select: none; letter-spacing: 0.02em;
+    }
+
+    /* Screenshot Guard */
+    .screenshot-guard {
+      position: absolute; inset: 0; pointer-events: none; z-index: 14;
+      background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.015) 2px, rgba(255,255,255,0.015) 4px);
+      display: none;
+    }
+
+    /* Custom Controls (Simplified) */
+    .custom-controls {
+      position: absolute; left: 0; right: 0; bottom: 0;
+      padding: 12px 16px 14px;
+      background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 60%, transparent 100%);
+      color: #fff; z-index: 20;
+    }
+    .progress-container { padding: 6px 0; cursor: pointer; }
+    .progress-bar { position: relative; height: 4px; background: rgba(255,255,255,0.25); border-radius: 2px; }
+    .progress-buffered { position: absolute; top: 0; left: 0; height: 100%; background: rgba(255,255,255,0.35); border-radius: 2px; width: 0; }
+    .progress-filled { position: absolute; top: 0; left: 0; height: 100%; background: var(--accent); border-radius: 2px; width: 0; }
+    .controls-row { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+    .ctrl-btn { background: transparent; border: none; color: #fff; cursor: pointer; padding: 6px; border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
+    .ctrl-btn:hover { background: rgba(255,255,255,0.15); }
+    .volume-slider { width: 80px; height: 4px; -webkit-appearance: none; appearance: none; background: rgba(255,255,255,0.3); border-radius: 2px; outline: none; cursor: pointer; }
+    .volume-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; background: #fff; border-radius: 50%; cursor: pointer; }
+    .volume-slider::-moz-range-thumb { width: 12px; height: 12px; background: #fff; border-radius: 50%; cursor: pointer; border: none; }
+    .time-display { font-size: 0.82rem; color: rgba(255,255,255,0.85); font-variant-numeric: tabular-nums; }
+    .controls-spacer { flex: 1; }
+
+    @media (max-width: 640px) {
+      .volume-slider { width: 50px; }
+      .time-display { font-size: 0.75rem; }
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+  <header class="topbar">
+    <div class="brand">
+      <span>Asian Hub</span>
+      <span class="badge">Admin</span>
+    </div>
+    <div class="actions-row">
+      <a href="index.html" class="btn-secondary" style="text-decoration:none; display:inline-block;">View Site</a>
+      <button type="button" id="themeToggle" class="btn-secondary">Light / Dark</button>
+      <button type="button" id="logoutBtn" class="btn-secondary hidden">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- Login View -->
+  <section id="loginSection" class="container">
+    <div class="card auth-box">
+      <h2 style="margin-bottom: 6px;">Admin Sign In</h2>
+      <p class="hint" style="margin-bottom: 18px;">Sign in with your Firebase Authentication admin account.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required autocomplete="email" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-primary" style="width: 100%;">Sign In</button>
+        <div id="loginStatus" class="status-msg"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Dashboard View -->
+  <main id="dashboardSection" class="container hidden">
+
+    <!-- Player Settings Card -->
+    <div class="card">
+      <h2 style="margin-bottom: 6px;">⚙️ Player Settings</h2>
+      <p class="hint" style="margin-bottom: 18px;">Configure watermark and screenshot protection for all video players.</p>
+      <form id="settingsForm">
+        <div class="field">
+          <label for="watermarkText">Watermark Text</label>
+          <input type="text" id="watermarkText" placeholder="asianx.site" maxlength="40" />
+          <div class="hint">This text will float across all video players (including fullscreen).</div>
+        </div>
+        <div class="field">
+          <label>Screenshot Protection</label>
+          <div class="toggle-wrap">
+            <div class="toggle" id="screenshotToggle"></div>
+            <span class="toggle-label" id="screenshotLabel">Disabled</span>
+          </div>
+          <div class="hint">Adds visual interference to screenshots and blocks PrintScreen key.</div>
+        </div>
+        <div class="actions-row" style="margin-top: 16px;">
+          <button type="submit" class="btn-primary">Save Settings</button>
+        </div>
+        <div id="settingsStatus" class="status-msg"></div>
+      </form>
+    </div>
+
+    <!-- Add/Edit Video Card -->
+    <div class="card">
+      <h2 id="formTitle" style="margin-bottom: 16px;">Add New Video</h2>
+      <form id="videoForm">
+        <input type="hidden" id="editingDocId" />
+        <div class="grid-2">
+          <div class="field">
+            <label for="title">Title *</label>
+            <input type="text" id="title" placeholder="e.g., Midnight Echoes (2026)" required />
+          </div>
+          <div class="field">
+            <label for="collection">Collection / Category *</label>
+            <input type="text" id="collection" list="collectionSuggestions" placeholder="e.g., K-Drama, Action, Thriller" required />
+            <datalist id="collectionSuggestions">
+              <option value="Featured"></option><option value="Action"></option>
+              <option value="Drama"></option><option value="Thriller"></option><option value="Shorts"></option>
+            </datalist>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="r2Key">Video URL / Direct Link *</label>
+            <input type="text" id="r2Key" placeholder="https://example.com/video.mp4" required />
+            <div class="hint">Direct URL to the video file.</div>
+          </div>
+          <div class="field">
+            <label for="posterUrl">Poster / Thumbnail URL</label>
+            <input type="url" id="posterUrl" placeholder="https://.../poster.jpg" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="year">Release Year</label>
+            <input type="number" id="year" placeholder="2026" min="1900" max="2100" />
+          </div>
+          <div class="field">
+            <label for="duration">Duration</label>
+            <input type="text" id="duration" placeholder="e.g., 1h 48m or 12:30" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="description">Synopsis / Description</label>
+          <textarea id="description" placeholder="Short summary..."></textarea>
+        </div>
+        <div class="actions-row">
+          <button type="submit" id="saveVideoBtn" class="btn-primary">Save Video</button>
+          <button type="button" id="cancelEditBtn" class="btn-secondary hidden">Cancel Edit</button>
+        </div>
+        <div id="formStatus" class="status-msg"></div>
+      </form>
+    </div>
+
+    <!-- Video List Card -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+        <h2>Published Videos (<span id="videoCount">0</span>)</h2>
+        <input type="search" id="adminSearch" placeholder="Search by title or collection..." style="max-width: 280px;" />
+      </div>
+      <div id="videoList" class="video-list">
+        <p class="hint">Loading videos...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Preview Modal -->
+  <div class="modal" id="playerModal">
+    <div class="modal-content">
+      <div class="player-box" id="previewPlayerBox" oncontextmenu="return false;">
+        <video id="theaterVideo" playsinline preload="metadata"></video>
+        <div class="watermark" id="watermark">asianx.site</div>
+        <div class="screenshot-guard" id="screenshotGuard"></div>
+        <div class="custom-controls">
+          <div class="progress-container" id="progressContainer">
+            <div class="progress-bar" id="progressBar">
+              <div class="progress-filled" id="progressFilled"></div>
+            </div>
+          </div>
+          <div class="controls-row">
+            <button class="ctrl-btn" id="playPauseBtn">▶</button>
+            <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.05" value="1" />
+            <div class="time-display"><span id="currentTime">0:00</span> / <span id="duration">0:00</span></div>
+            <div class="controls-spacer"></div>
+            <button class="ctrl-btn" id="pipBtn" title="PiP">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"/></svg>
+            </button>
+            <button class="ctrl-btn" id="fullscreenBtn" title="Fullscreen">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-info">
+        <div style="flex: 1;">
+          <span class="pill" id="modalCollection">Collection</span>
+          <h2 id="modalTitle">Video Title</h2>
+          <p id="modalDesc">No description.</p>
+        </div>
+        <button type="button" id="closeModalBtn" class="btn-secondary">✕ Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, query, orderBy, onSnapshot, serverTimestamp, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAEdEpK8B4WGR0iYZL5GKR20Q5p1MCU2l4",
+      authDomain: "asianhub-9f45c.firebaseapp.com",
+      projectId: "asianhub-9f45c",
+      storageBucket: "asianhub-9f45c.firebasestorage.app",
+      messagingSenderId: "297225882992",
+      appId: "1:297225882992:web:59a3b7212c3ca2cdd1d3b5",
+      measurementId: "G-8RYD4W7YBB"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const videosCol = collection(db, "videos");
+    const settingsDocRef = doc(db, "settings", "playerSettings");
+
+    // Theme
+    const htmlEl = document.documentElement;
+    const savedTheme = localStorage.getItem("asianhub-theme") || "dark";
+    htmlEl.setAttribute("data-theme", savedTheme);
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      htmlEl.setAttribute("data-theme", next);
+      localStorage.setItem("asianhub-theme", next);
+    });
+
+    const loginSection = document.getElementById("loginSection");
+    const dashboardSection = document.getElementById("dashboardSection");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const loginStatus = document.getElementById("loginStatus");
+    const formStatus = document.getElementById("formStatus");
+    const videoListEl = document.getElementById("videoList");
+    const videoCountEl = document.getElementById("videoCount");
+    const adminSearchEl = document.getElementById("adminSearch");
+    const settingsStatus = document.getElementById("settingsStatus");
+
+    let allVideos = [];
+    let unsubscribeVideos = null;
+
+    function getStreamUrl(video) {
+      return (video.videoUrl || video.r2Key || "").trim();
+    }
+
+    // ============ Auth ============
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginStatus.className = "status-msg";
+      loginStatus.textContent = "Signing in...";
+      try {
+        await signInWithEmailAndPassword(auth, document.getElementById("loginEmail").value.trim(), document.getElementById("loginPassword").value);
+        loginStatus.textContent = "";
+      } catch (err) {
+        loginStatus.className = "status-msg status-err";
+        loginStatus.textContent = err.message || "Sign-in failed.";
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => await signOut(auth));
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginSection.classList.add("hidden");
+        dashboardSection.classList.remove("hidden");
+        logoutBtn.classList.remove("hidden");
+        subscribeToVideos();
+        loadSettings();
+      } else {
+        dashboardSection.classList.add("hidden");
+        logoutBtn.classList.add("hidden");
+        loginSection.classList.remove("hidden");
+        if (unsubscribeVideos) { unsubscribeVideos(); unsubscribeVideos = null; }
+      }
+    });
+
+    // ============ Player Settings ============
+    const watermarkTextInput = document.getElementById("watermarkText");
+    const screenshotToggle = document.getElementById("screenshotToggle");
+    const screenshotLabel = document.getElementById("screenshotLabel");
+    let screenshotEnabled = false;
+
+    screenshotToggle.addEventListener("click", () => {
+      screenshotEnabled = !screenshotEnabled;
+      screenshotToggle.classList.toggle("active", screenshotEnabled);
+      screenshotLabel.textContent = screenshotEnabled ? "Enabled" : "Disabled";
+    });
+
+    async function loadSettings() {
+      try {
+        const snap = await getDoc(settingsDocRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          watermarkTextInput.value = data.watermarkText || "asianx.site";
+          screenshotEnabled = !!data.screenshotProtection;
+          screenshotToggle.classList.toggle("active", screenshotEnabled);
+          screenshotLabel.textContent = screenshotEnabled ? "Enabled" : "Disabled";
+        } else {
+          watermarkTextInput.value = "asianx.site";
+        }
+      } catch (err) {
+        console.warn("Could not load settings", err);
+        watermarkTextInput.value = "asianx.site";
+      }
+    }
+
+    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      settingsStatus.className = "status-msg";
+      settingsStatus.textContent = "Saving...";
+      try {
+        await setDoc(settingsDocRef, {
+          watermarkText: watermarkTextInput.value.trim() || "asianx.site",
+          screenshotProtection: screenshotEnabled,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        settingsStatus.className = "status-msg status-ok";
+        settingsStatus.textContent = "✓ Settings saved! Changes apply to all players immediately.";
+        applyPreviewSettings();
+      } catch (err) {
+        settingsStatus.className = "status-msg status-err";
+        settingsStatus.textContent = err.message || "Failed to save.";
+      }
+    });
+
+    // ============ Video List ============
+    function subscribeToVideos() {
+      const q = query(videosCol, orderBy("createdAt", "desc"));
+      unsubscribeVideos = onSnapshot(q, (snapshot) => {
+        allVideos = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderVideoList();
+      }, (err) => {
+        videoListEl.innerHTML = `<p class="status-err">Error: ${err.message}</p>`;
+      });
+    }
+
+    function renderVideoList() {
+      const term = adminSearchEl.value.trim().toLowerCase();
+      const filtered = allVideos.filter((v) =>
+        (v.title || "").toLowerCase().includes(term) ||
+        (v.collection || "").toLowerCase().includes(term)
+      );
+      videoCountEl.textContent = filtered.length;
+      if (!filtered.length) { videoListEl.innerHTML = `<p class="hint">No videos found.</p>`; return; }
+
+      videoListEl.innerHTML = filtered.map((v) => `
+        <div class="video-item">
+          <div class="video-meta">
+            <h4>${escapeHtml(v.title || "Untitled")}</h4>
+            <p>
+              <span class="pill">${escapeHtml(v.collection || "General")}</span>
+              ${v.year ? `<span class="pill">${escapeHtml(String(v.year))}</span>` : ""}
+              ${v.duration ? `<span class="pill">${escapeHtml(v.duration)}</span>` : ""}
+            </p>
+          </div>
+          <div class="actions-row">
+            <button type="button" class="btn-secondary" data-preview="${v.id}" style="padding: 7px 12px; font-size: 0.82rem;">▶ Preview</button>
+            <button type="button" class="btn-edit" data-edit="${v.id}">Edit</button>
+            <button type="button" class="btn-danger" data-delete="${v.id}">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    adminSearchEl.addEventListener("input", renderVideoList);
+
+    const videoForm = document.getElementById("videoForm");
+    const editingDocIdEl = document.getElementById("editingDocId");
+    const formTitleEl = document.getElementById("formTitle");
+    const cancelEditBtn = document.getElementById("cancelEditBtn");
+
+    function resetForm() {
+      videoForm.reset();
+      editingDocIdEl.value = "";
+      formTitleEl.textContent = "Add New Video";
+      cancelEditBtn.classList.add("hidden");
+    }
+
+    cancelEditBtn.addEventListener("click", resetForm);
+
+    videoForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      formStatus.className = "status-msg";
+      formStatus.textContent = "Saving...";
+      const payload = {
+        title: document.getElementById("title").value.trim(),
+        collection: document.getElementById("collection").value.trim(),
+        r2Key: document.getElementById("r2Key").value.trim(),
+        posterUrl: document.getElementById("posterUrl").value.trim(),
+        year: Number(document.getElementById("year").value) || null,
+        duration: document.getElementById("duration").value.trim(),
+        description: document.getElementById("description").value.trim(),
+        updatedAt: serverTimestamp()
+      };
+      try {
+        if (editingDocIdEl.value) {
+          await updateDoc(doc(db, "videos", editingDocIdEl.value), payload);
+          formStatus.className = "status-msg status-ok";
+          formStatus.textContent = "Video updated!";
+        } else {
+          await addDoc(videosCol, { ...payload, createdAt: serverTimestamp() });
+          formStatus.className = "status-msg status-ok";
+          formStatus.textContent = "Video added!";
+        }
+        resetForm();
+      } catch (err) {
+        formStatus.className = "status-msg status-err";
+        formStatus.textContent = err.message || "Failed.";
+      }
+    });
+
+    // ============ Preview Modal (Optimized) ============
+    const modal = document.getElementById("playerModal");
+    const previewPlayerBox = document.getElementById("previewPlayerBox");
+    const theaterVideo = document.getElementById("theaterVideo");
+    const watermark = document.getElementById("watermark");
+    const screenshotGuard = document.getElementById("screenshotGuard");
+    const playPauseBtn = document.getElementById("playPauseBtn");
+    const volumeSlider = document.getElementById("volumeSlider");
+    const progressContainer = document.getElementById("progressContainer");
+    const progressBar = document.getElementById("progressBar");
+    const progressFilled = document.getElementById("progressFilled");
+    const currentTimeEl = document.getElementById("currentTime");
+    const durationEl = document.getElementById("duration");
+    const pipBtn = document.getElementById("pipBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+
+    let watermarkInterval = null;
+
+    function applyPreviewSettings() {
+      watermark.textContent = watermarkTextInput.value.trim() || "asianx.site";
+      if (screenshotEnabled) {
+        screenshotGuard.style.display = "block";
+        previewPlayerBox.classList.add("protected");
+      } else {
+        screenshotGuard.style.display = "none";
+        previewPlayerBox.classList.remove("protected");
+      }
+      startWatermarkMovement();
+    }
+
+    function startWatermarkMovement() {
+      if (watermarkInterval) clearInterval(watermarkInterval);
+      const positions = [
+        { top: '20px', left: '20px', transform: 'none' },
+        { top: '20px', right: '20px', left: 'auto', transform: 'none' },
+        { bottom: '90px', left: '20px', top: 'auto', transform: 'none' },
+        { bottom: '90px', right: '20px', top: 'auto', left: 'auto', transform: 'none' },
+        { top: '45%', left: '50%', transform: 'translate(-50%, -50%)' },
+        { top: '25%', left: '30%', transform: 'none' },
+        { top: '65%', right: '25%', left: 'auto', transform: 'none' },
+      ];
+      let idx = 0;
+      const applyPos = () => {
+        const p = positions[idx];
+        watermark.style.top = p.top || 'auto';
+        watermark.style.bottom = p.bottom || 'auto';
+        watermark.style.left = p.left || 'auto';
+        watermark.style.right = p.right || 'auto';
+        watermark.style.transform = p.transform;
+        idx = (idx + 1) % positions.length;
+      };
+      applyPos();
+      watermarkInterval = setInterval(applyPos, 4500);
+    }
+
+    function formatTime(sec) {
+      if (isNaN(sec)) return "0:00";
+      const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+      return `${m}:${s.toString().padStart(2, '0')}`;
+    }
+
+    playPauseBtn.addEventListener("click", () => {
+      if (theaterVideo.paused) theaterVideo.play(); else theaterVideo.pause();
+    });
+
+    theaterVideo.addEventListener("play", () => playPauseBtn.textContent = "❚❚");
+    theaterVideo.addEventListener("pause", () => playPauseBtn.textContent = "▶");
+
+    // Throttled time update
+    let lastTimeUpdate = 0;
+    theaterVideo.addEventListener("timeupdate", () => {
+      const now = Date.now();
+      if (now - lastTimeUpdate < 200) return;
+      lastTimeUpdate = now;
+      const pct = (theaterVideo.currentTime / theaterVideo.duration) * 100 || 0;
+      progressFilled.style.width = pct + "%";
+      currentTimeEl.textContent = formatTime(theaterVideo.currentTime);
+    });
+
+    theaterVideo.addEventListener("loadedmetadata", () => durationEl.textContent = formatTime(theaterVideo.duration));
+
+    progressContainer.addEventListener("click", (e) => {
+      const rect = progressBar.getBoundingClientRect();
+      theaterVideo.currentTime = ((e.clientX - rect.left) / rect.width) * theaterVideo.duration;
+    });
+
+    volumeSlider.addEventListener("input", (e) => {
+      theaterVideo.volume = e.target.value;
+      theaterVideo.muted = e.target.value == 0;
+    });
+
+    pipBtn.addEventListener("click", async () => {
+      try {
+        if (document.pictureInPictureElement) await document.exitPictureInPicture();
+        else await theaterVideo.requestPictureInPicture();
+      } catch (err) { console.warn(err); }
+    });
+
+    // Fullscreen with Auto-Landscape on Mobile
+    fullscreenBtn.addEventListener("click", async () => {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+        if (screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
+        }
+      } else {
+        try {
+          if (screen.orientation && screen.orientation.lock) {
+            try { await screen.orientation.lock("landscape"); } catch (e) { console.warn(e); }
+          }
+          await previewPlayerBox.requestFullscreen();
+        } catch (err) { console.warn(err); }
+      }
+    });
+
+    function openPreview(video) {
+      theaterVideo.src = getStreamUrl(video);
+      theaterVideo.setAttribute('controlsList', 'nodownload noplaybackrate');
+      document.getElementById("modalCollection").textContent = video.collection || "General";
+      document.getElementById("modalTitle").textContent = video.title || "Untitled";
+      document.getElementById("modalDesc").textContent = video.description || "No description.";
+      modal.classList.add("open");
+      applyPreviewSettings();
+      theaterVideo.play().catch(err => console.warn(err));
+    }
+
+    function closePreview() {
+      theaterVideo.pause();
+      theaterVideo.removeAttribute("src");
+      theaterVideo.load();
+      modal.classList.remove("open");
+      if (document.pictureInPictureElement) document.exitPictureInPicture().catch(() => {});
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+        if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
+      }
+    }
+
+    document.getElementById("closeModalBtn").addEventListener("click", closePreview);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closePreview(); });
+
+    videoListEl.addEventListener("click", async (e) => {
+      const previewId = e.target.getAttribute("data-preview");
+      const editId = e.target.getAttribute("data-edit");
+      const deleteId = e.target.getAttribute("data-delete");
+
+      if (previewId) {
+        const item = allVideos.find((v) => v.id === previewId);
+        if (item) openPreview(item);
+      }
+      if (editId) {
+        const item = allVideos.find((v) => v.id === editId);
+        if (!item) return;
+        editingDocIdEl.value = item.id;
+        document.getElementById("title").value = item.title || "";
+        document.getElementById("collection").value = item.collection || "";
+        document.getElementById("r2Key").value = item.r2Key || "";
+        document.getElementById("posterUrl").value = item.posterUrl || "";
+        document.getElementById("year").value = item.year || "";
+        document.getElementById("duration").value = item.duration || "";
+        document.getElementById("description").value = item.description || "";
+        formTitleEl.textContent = "Edit Video";
+        cancelEditBtn.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      if (deleteId) {
+        if (!confirm("Delete this video?")) return;
+        try {
+          await deleteDoc(doc(db, "videos", deleteId));
+          formStatus.className = "status-msg status-ok";
+          formStatus.textContent = "Video deleted.";
+        } catch (err) {
+          formStatus.className = "status-msg status-err";
+          formStatus.textContent = err.message;
+        }
+      }
+    });
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
