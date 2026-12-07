@@ -267,8 +267,8 @@
 
     let watermarkInterval = null;
     let playerSettings = {
-      watermarkText: "asianx.site",
-      screenshotProtection: false
+      watermarkText: "asianxx.site",
+      screenshotProtection: true
     };
 
     // Load player settings from Firestore
@@ -277,7 +277,7 @@
         const settingsDoc = await getDoc(doc(db, "settings", "playerSettings"));
         if (settingsDoc.exists()) {
           const data = settingsDoc.data();
-          playerSettings.watermarkText = data.watermarkText || "asianx.site";
+          playerSettings.watermarkText = data.watermarkText || "asianxx.site";
           playerSettings.screenshotProtection = !!data.screenshotProtection;
         }
       } catch (err) {
